@@ -4,7 +4,10 @@
 //   bun eval/prompt/score.ts <eui-package-dir> [--blind [--keep-key]]
 //
 // <eui-package-dir> is packages/exponential-ui of a checkout of
-// github.com/Niach/exponential (the version vendor/eui/UPSTREAM pins). Both
+// github.com/Niach/exponential at eui 0.21.0 (`eui-v0.21.0`), with
+// vendor/eui at 0.21.0 too (`scripts/sync-eui.sh 0.21.0`): the recorded run.
+// eui 0.22.0 reads `@checks` (no rename needed) but refuses the eui arm's
+// A2UI 0.9 JSON, so the recordings were not rescored against it. Both
 // arms go through the same eui pipeline: the A2UI messages (Express compiled
 // by this crate, JSON as the model wrote it) are fed to eui's
 // `surfaceUpdates` (the bare-surface router: version check, 0.9 bridge,

@@ -125,17 +125,6 @@ for (const name of ['dashboard', 'demo-surface', 'kitchen-sink']) {
     components[0].id = 'root';
   }
 
-  // eui writes the check mixin under the legacy bare `checks`; its v1.0
-  // catalog inherits `@checks` from Checkable, which is what the compiler
-  // emits (and what a decompile → compile round trip yields upstream too).
-  for (const c of components) {
-    if ('checks' in c && !('@checks' in c)) {
-      const entries = Object.entries(c).map(([k, v]) => [k === 'checks' ? '@checks' : k, v]);
-      for (const k of Object.keys(c)) delete c[k];
-      Object.assign(c, Object.fromEntries(entries));
-    }
-  }
-
   const create = {surfaceId: 'main', catalogId: catalog.catalogId, components};
   if (data && Object.keys(data).length > 0) create.dataModel = data;
   const expected = [{version: '1.0', createSurface: create}];

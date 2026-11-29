@@ -28,6 +28,16 @@ upstream Express is unchanged (282/282). See `docs/express-extensions.md`.
   `normalize::normalize_dialect`; `ExprKind::Color`.
 - Fixtures `conformance/extensions/*.json`, replayed by Rust, wasm and Python.
 
+### Changed
+
+- `vendor/eui` re-synced to `@exponential_app/eui` 0.22.0 (#AXC-19), which
+  writes `@checks` itself; `scripts/gen-eui-express.mjs` no longer renames
+  bare `checks`. The compact prompt's template example now names `Row` when
+  a catalog's `Text` needs no `text` (eui 0.22.0), and is checked against
+  eui's 12,000-token budget. eui 0.22.0's `flattenSurface` drops the fixtures'
+  node-level `@checks` (#VAPP-308), so `tests/eui/` carries none until the next
+  eui release.
+
 ## 0.3.0
 
 A2UI 1.0 only (#AXC-19, #VAPP-289).

@@ -258,10 +258,10 @@ let options = PromptOptions { style: PromptStyle::Compact, ..Default::default() 
 let prompt = generate_prompt(&catalogs, &options)?;
 ```
 
-On eui's core catalog (`vendor/eui/catalog/core.schema.json`, 104
-components) the upstream format is 457,928 characters (~114k tokens at
-chars / 4); the compact one is about 39.5k characters (~9.9k tokens, inside
-eui's 10k budget). [`eval/prompt/`](eval/prompt/) compares it with eui's
+On eui's core catalog (`vendor/eui/catalog/core.schema.json`, 120
+components) the upstream format is 528,160 characters (~132k tokens at
+chars / 4); the compact one is about 40.6k characters (~10.1k tokens, inside
+eui's 12k budget). [`eval/prompt/`](eval/prompt/) compares it with eui's
 hand-written `catalogPrompt` on sample UIs.
 
 ```sh

@@ -110,14 +110,14 @@ test("Catalogs: load once, compile many times", () => {
   assert.equal(new renderer.Catalogs(CATALOG).decompile, undefined);
 });
 
-test("compact prompt on eui's catalog fits 40,000 chars", () => {
+test("compact prompt on eui's catalog fits eui's 12k-token budget (48,000 chars)", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const catalog = JSON.parse(readFileSync(join(root, "vendor/eui/catalog/core.schema.json"), "utf8"));
   const compact = ax.generatePrompt(catalog, { style: "compact" });
   const upstream = ax.generatePrompt(catalog, { style: "upstream" });
   assert.equal(upstream, ax.generatePrompt(catalog));
   const chars = [...compact].length;
-  assert.ok(chars <= 40_000, `${chars} chars`);
+  assert.ok(chars <= 48_000, `${chars} chars`);
   assert.ok(chars < [...upstream].length);
   assert.throws(() => ax.generatePrompt(catalog, { style: "tiny" }), { category: "ArgumentError" });
 });

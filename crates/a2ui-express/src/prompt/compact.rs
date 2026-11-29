@@ -749,7 +749,12 @@ impl<'c> BindingNames<'c> {
                 Some((c, x, p.as_str()))
             })
             .collect();
-        items.sort_by_key(|(_, x, _)| x.name() != "Text");
+        // Text first; else Row (a catalog whose Text needs no `text`).
+        items.sort_by_key(|(_, x, _)| match x.name() {
+            "Text" => 0,
+            "Row" => 1,
+            _ => 2,
+        });
         let item = items.first().map(|(_, x, p)| (x.name(), *p));
         BindingNames {
             check,
