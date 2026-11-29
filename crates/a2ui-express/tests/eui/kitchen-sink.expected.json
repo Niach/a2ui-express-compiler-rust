@@ -583,19 +583,6 @@
           "value": {
             "@path": "/draft/title"
           },
-          "@checks": [
-            {
-              "condition": {
-                "@call": "required",
-                "args": {
-                  "value": {
-                    "@path": "/draft/title"
-                  }
-                }
-              },
-              "message": "A title is required"
-            }
-          ],
           "validateOn": "blur"
         },
         {
@@ -2689,22 +2676,7 @@
           },
           "min": 1,
           "max": 50,
-          "unit": "seats",
-          "@checks": [
-            {
-              "condition": {
-                "@call": "numeric",
-                "args": {
-                  "value": {
-                    "@path": "/form/seats"
-                  },
-                  "min": 1,
-                  "max": 50
-                }
-              },
-              "message": "Between 1 and 50"
-            }
-          ]
+          "unit": "seats"
         },
         {
           "id": "nf_stack",

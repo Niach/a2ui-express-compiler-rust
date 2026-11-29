@@ -48,11 +48,11 @@ fn strings(values: &[String]) -> Vec<&str> {
 // ---- eui ------------------------------------------------------------------
 
 #[test]
-fn eui_loads_all_104_components() {
+fn eui_loads_all_120_components() {
     let catalog = eui();
     assert_eq!(catalog.version(), CatalogVersion::V1_0);
     assert_eq!(catalog.id(), "https://ui.exponential.at/catalogs/core/v1");
-    assert_eq!(catalog.components().len(), 104);
+    assert_eq!(catalog.components().len(), 120);
     let declared: Vec<String> = catalog.document()["components"]
         .as_object()
         .unwrap()
@@ -113,8 +113,8 @@ fn eui_menu_item_checked_is_bindable_and_static_item_keys_are_not() {
     // A key the item schema doesn't declare: unknown, so allowed.
     assert_eq!(catalog.admits_path_at("Menu", "items", &item("nope")), None);
     assert!(catalog.is_bindable_at("Menu", "items", &item("nope")));
-    // The array itself is a literal list.
-    assert_eq!(catalog.is_static("Menu", "items"), Some(true));
+    // The array itself takes a binding too (eui 0.22.0).
+    assert_eq!(catalog.is_static("Menu", "items"), Some(false));
 }
 
 #[test]
@@ -123,8 +123,8 @@ fn eui_positional_order_follows_the_schema() {
     assert_eq!(
         strings(catalog.component_properties("Menu")),
         [
-            "label", "icon", "items", "side", "align", "anchor", "openOn", "children", "on",
-            "style", "visible"
+            "label", "icon", "items", "side", "align", "anchor", "openOn", "open", "children",
+            "on", "style", "visible"
         ]
     );
     // Input inherits `@checks` from the common Checkable: appended last.

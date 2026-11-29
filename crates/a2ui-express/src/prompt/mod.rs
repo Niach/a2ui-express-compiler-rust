@@ -107,9 +107,9 @@ pub enum PromptStyle {
     /// write repeated content as a template, naming the catalog's own list
     /// and item components.
     ///
-    /// On eui's core catalog (104 components, 57 functions) the prompt goes
-    /// from 457,928 characters (~114k tokens at chars / 4) to about 39.5k
-    /// (~9.9k tokens).
+    /// On eui's core catalog (120 components, 55 functions) the prompt goes
+    /// from 528,160 characters (~132k tokens at chars / 4) to about 40.6k
+    /// (~10.1k tokens).
     Compact,
 }
 

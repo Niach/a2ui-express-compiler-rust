@@ -38,6 +38,9 @@ eui's core catalog write UIs as well as one given eui's own hand-written
      catalog declares it, but eui's runtime still refuses `@checks`. The
      score renames it `checks` before eui sees it and reports the count
      (`renamedChecks`); without that, every Express sample with checks fails.
+     eui 0.22.0 reads `@checks`, but it also refuses A2UI 0.9, which the eui
+     arm is written in, so the recordings stay scored against eui 0.21.0
+     (`score.ts`'s header says how to rerun them).
 3. **Variety**: distinct component types in the authored tree (macros not
    expanded, templates included).
 4. **Judge.** A blind Claude Opus subagent ([`judge-brief.md`](judge-brief.md))

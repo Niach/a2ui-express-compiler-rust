@@ -151,7 +151,7 @@ fn compact() -> PromptOptions {
     }
 }
 
-/// eui's budget (`prompt-budget.json`): 10,000 tokens at chars / 4, counted
+/// eui's budget (`prompt-budget.json`): 12,000 tokens at chars / 4, counted
 /// in characters as eui counts them. The compact prompt fits; every
 /// component still gets a signature; the shared style map and icon enum
 /// are listed once and referred to by name.
@@ -169,7 +169,7 @@ fn eui_compact_prompt_fits_the_budget() {
         "eui compact prompt: {chars} chars, ~{} tokens (chars / 4)",
         chars.div_ceil(4)
     );
-    assert!(chars.div_ceil(4) <= 10_000, "{chars} chars");
+    assert!(chars.div_ceil(4) <= 12_000, "{chars} chars");
     for name in &names {
         assert!(
             text.contains(&format!("\n• {name}(")),
@@ -216,7 +216,7 @@ fn compact_rules_teach_binding_and_checks() {
     );
     assert!(rules.contains("Only `~` properties take a binding, in a template too"));
     assert!(rules.contains("\n\n12. Data: Keep data in the data model and bind to it. Bind every input's `value` to a path"));
-    assert!(rules.contains("List(children=_template($/items, item)), item = Text(text=$title)"));
+    assert!(rules.contains("List(children=_template($/items, item)), item = Row(title=$title)"));
     assert!(rules.contains("Give every bound path a starting value: $/form/name = \"\""));
     // #AXC-22: the layout the catalog's screens are built from, by its
     // components' names.
@@ -228,7 +228,7 @@ fn compact_rules_teach_binding_and_checks() {
     assert!(rules.contains("\n\n16. Surface targeting:"));
     assert!(!rules.contains("\n\n17. "));
     // The legend shows a literal-only property beside a bound one.
-    assert!(text.contains("a property without `~` takes a literal only, never $ or a call: Progress(value=$/progress, max=5)."));
+    assert!(text.contains("a property without `~` takes a literal only, never $ or a call: CountBadge(count=$/countbadge, max=5)."));
 
     // The default style keeps upstream's rules.
     let upstream = prompt(

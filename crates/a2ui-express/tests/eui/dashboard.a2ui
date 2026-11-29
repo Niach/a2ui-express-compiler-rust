@@ -49,7 +49,7 @@ dash_footer = Stack(direction="horizontal", gap="sm", justify="end", wrap=true, 
 dash_export = Button(label="Export", variant="outline", icon="ui-copy", on={press: Event("export")})
 invite = Dialog(title="Invite a member", description="They join the team and see every board.", open=$/ui/inviteOpen, dismissible=true, children=[invite_form], slots={trigger: invite_trigger, footer: invite_send})
 invite_form = Form(name="invite", summary=true, on={submit: Event("invite")}, children=[invite_email, invite_role, invite_note])
-invite_email = Input(label="Email", name="email", type="email", placeholder="you@example.com", value=$/invite/email, checks=[{condition: email(value=$/invite/email), message: "Enter an email address"}])
+invite_email = Input(label="Email", name="email", type="email", placeholder="you@example.com", value=$/invite/email)
 invite_role = Select(label="Role", name="role", options=[{label: "Member", value: "member"}, {label: "Owner", value: "owner"}], value=$/invite/role)
 invite_note = Textarea(label="Note", name="note", rows=3, placeholder="Optional", value=$/invite/note)
 invite_trigger = Button(label="Invite member", icon="ui-assignee")

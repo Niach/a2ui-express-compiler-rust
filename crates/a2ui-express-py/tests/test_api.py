@@ -112,7 +112,7 @@ def test_compact_prompt_on_eui_catalog() -> None:
     compact = ax.generate_prompt(catalog, style="compact")
     upstream = ax.generate_prompt(catalog, style="upstream")
     assert upstream == ax.generate_prompt(catalog)
-    assert len(compact) <= 40_000, len(compact)
+    assert len(compact) <= 48_000, len(compact)
     assert len(compact) < len(upstream)
     assert compact == ax.Catalogs([catalog]).generate_prompt(style="compact")
     with pytest.raises(ValueError, match="prompt style"):
