@@ -173,8 +173,8 @@ fn every_form_round_trips() {
     assert_eq!(body["actions"]["archive"]["expose"], json!({}));
     let t = &body["tests"][0];
     assert_eq!(
-        t["given"]["Invoice"],
-        json!([{"status": "draft", "lines": [{"price": "1.00"}]}])
+        t["given"]["state"]["Invoice"],
+        json!([{"id": "00000000000000000000000000000002", "status": "draft", "lines": [{"price": "1.00"}]}])
     );
     assert_eq!(
         t["run"]["args"],

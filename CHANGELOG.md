@@ -2,6 +2,16 @@
 
 All crates and bindings of this workspace share one version.
 
+## 0.4.1
+
+### Fixed: App Express tests emit the final test shape
+
+- `given K {…}` now lowers to `given: {state: {K: [rows]}}` (Exponential
+  `express-package.json` `$defs.test`, #VAPP-312), so eengine-core's test
+  runner seeds the store. A row without an `id` gets the test's next
+  32-hex-digit id (`000…001`, `000…002`, … across its given rows).
+- The decompiler reads `given.state`.
+
 ## 0.4.0
 
 ### Added: App Express (`app` module, #VAPP-314)
