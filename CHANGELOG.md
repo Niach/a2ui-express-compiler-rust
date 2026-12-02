@@ -2,6 +2,16 @@
 
 All crates and bindings of this workspace share one version.
 
+## 0.4.2
+
+### Added: App Express test runs and expectations (#VAPP-318 findings)
+
+- `run act(args) at "<DateTime>" as trigger rand "<hex>"`: each modifier is
+  optional and lowers to `run.now`, `run.origin`, `run.rand`.
+- `expect refused "code"` lowers to `{outcome: refused, code}`.
+- `expect effect port.op {args}` appends a partial outbox entry to
+  `expect.effects`.
+
 ## 0.4.1
 
 ### Fixed: App Express tests emit the final test shape
