@@ -1627,13 +1627,31 @@ impl<'s> Parser<'s> {
         let mut test = Obj::new();
         test.insert("name".into(), json!(name));
         if !given.is_empty() {
-            let mut g = Obj::new();
+            // The final test shape (Exponential express-package.json
+            // `$defs.test`): `given: {state: {Kind: [rows with id]}}`. A row
+            // without an `id` gets the next one of the test, 32 hex digits
+            // counting from 1 across its `given` rows in source order.
+            let mut state = Obj::new();
+            let mut n: u64 = 0;
             for k in given_order {
-                g.insert(
-                    k.clone(),
-                    Value::Array(given.remove(&k).unwrap_or_default()),
-                );
+                let rows = given
+                    .remove(&k)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|mut row| {
+                        n += 1;
+                        if let Value::Object(o) = &mut row {
+                            if !o.contains_key("id") {
+                                o.insert("id".into(), json!(format!("{n:032x}")));
+                            }
+                        }
+                        row
+                    })
+                    .collect();
+                state.insert(k.clone(), Value::Array(rows));
             }
+            let mut g = Obj::new();
+            g.insert("state".into(), Value::Object(state));
             test.insert("given".into(), Value::Object(g));
         }
         test.insert("run".into(), Value::Object(run));

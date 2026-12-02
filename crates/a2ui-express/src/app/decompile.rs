@@ -582,6 +582,7 @@ fn test(t: &Value) -> Result<String, AppError> {
     let mut out = format!("test {} {{\n", quote(s(&t["name"])?));
     for (kind, recs) in t
         .get("given")
+        .and_then(|g| g.get("state"))
         .and_then(Value::as_object)
         .into_iter()
         .flatten()

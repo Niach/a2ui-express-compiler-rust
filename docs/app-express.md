@@ -34,7 +34,7 @@ action issue(inv: Ref<Invoice>, today: Date)
 ensures inv.number != null
 
 test "issues" {
-  given Invoice { status: draft, lines: [] }
+  given Invoice { id: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", status: draft, lines: [] }
   run issue("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "2026-12-02")
   expect rollback "require"
 }
