@@ -1,0 +1,3 @@
+repo: Niach/exponential
+paths: packages/eengine/fixtures/express-grammar.json (verbatim), express-check.json `portKinds` (port-kinds.json)
+base: c55b9a04408dcd3cd57ec3b28c8dc69da8a0ea94 + the #VAPP-314 fixture fixes (records case `Text? @unique?`, self-contained port/record declarations, the `tests` case)

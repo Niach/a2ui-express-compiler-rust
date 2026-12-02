@@ -1,0 +1,198 @@
+{
+ "$comment": "portKinds of express-check.json (Exponential packages/eengine/fixtures), the host profile the grammar cases name.",
+ "portKinds": {
+  "seq": {
+   "builtin": true,
+   "ops": {
+    "next": {
+     "class": "reserve",
+     "params": [
+      {
+       "name": "name",
+       "type": "Text"
+      },
+      {
+       "name": "prefix",
+       "type": "Text",
+       "default": ""
+      },
+      {
+       "name": "width",
+       "type": "Int",
+       "default": 1
+      }
+     ],
+     "result": "Text"
+    }
+   },
+   "scope": {}
+  },
+  "app": {
+   "builtin": true,
+   "ops": {},
+   "scope": {}
+  },
+  "test.mail": {
+   "ops": {
+    "fetch": {
+     "class": "read",
+     "params": [
+      {
+       "name": "folder",
+       "type": "Text"
+      },
+      {
+       "name": "limit",
+       "type": "Int"
+      }
+     ],
+     "result": "List<Message>",
+     "maxItems": 500,
+     "maxItemsArg": "limit",
+     "source": [
+      "pii"
+     ]
+    },
+    "move": {
+     "class": "effect",
+     "params": [
+      {
+       "name": "id",
+       "type": "Text"
+      },
+      {
+       "name": "to",
+       "type": "Text"
+      }
+     ],
+     "result": null
+    },
+    "send": {
+     "class": "effect",
+     "params": [
+      {
+       "name": "to",
+       "type": "Text"
+      },
+      {
+       "name": "subject",
+       "type": "Text"
+      },
+      {
+       "name": "attachments",
+       "type": "List<File>",
+       "default": [],
+       "max": 10
+      }
+     ],
+     "result": null,
+     "clearance": [
+      "pii",
+      "finance"
+     ]
+    }
+   },
+   "types": {
+    "Message": {
+     "fields": {
+      "id": {
+       "type": "Text"
+      },
+      "from": {
+       "type": "Text"
+      },
+      "subject": {
+       "type": "Text"
+      },
+      "unseen": {
+       "type": "Bool"
+      },
+      "attachments": {
+       "type": "List<Attachment>",
+       "max": 20
+      }
+     }
+    },
+    "Attachment": {
+     "fields": {
+      "name": {
+       "type": "Text"
+      },
+      "mime": {
+       "type": "Text"
+      },
+      "file": {
+       "type": "File"
+      }
+     }
+    }
+   },
+   "scope": {
+    "account": {
+     "type": "Text",
+     "required": true
+    }
+   }
+  },
+  "test.files": {
+   "ops": {
+    "write": {
+     "class": "effect",
+     "params": [
+      {
+       "name": "path",
+       "type": "Text"
+      },
+      {
+       "name": "file",
+       "type": "File"
+      }
+     ],
+     "result": null,
+     "clearance": []
+    }
+   },
+   "scope": {
+    "folder": {
+     "type": "Text",
+     "required": false
+    }
+   }
+  },
+  "test.codec": {
+   "ops": {
+    "validate": {
+     "class": "read",
+     "params": [
+      {
+       "name": "file",
+       "type": "File"
+      }
+     ],
+     "result": "Report"
+    }
+   },
+   "types": {
+    "Report": {
+     "fields": {
+      "errors": {
+       "type": "List<Finding>",
+       "max": 1000
+      }
+     }
+    },
+    "Finding": {
+     "fields": {
+      "code": {
+       "type": "Text"
+      },
+      "message": {
+       "type": "Text"
+      }
+     }
+    }
+   },
+   "scope": {}
+  }
+ }
+}

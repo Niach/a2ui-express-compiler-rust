@@ -2,7 +2,34 @@
 
 All crates and bindings of this workspace share one version.
 
-## Unreleased
+## 0.4.0
+
+### Added: App Express (`app` module, #VAPP-314)
+
+An Exponential app is one `.express` file: screen statements plus the
+declarations `app`, `record`, `fn`, `invariant`, `port`, `uses-app`,
+`action` (with its steps) and `test`. See `docs/app-express.md`.
+
+- `app::compile_app(source, &AppOptions)`: lowers the file to the format 7
+  package envelope (`format: exponential-app`, `version: 7`, `kind: app`,
+  `engine: 1`, the manifest keys, `body`) as the Exponential spec's
+  `express-grammar.json` says: records, fns, invariants (a `transition`
+  finds its enum field), ports, `uses-app` pinned by the resolved hash,
+  actions with every step form, hoisted port calls (`_0`, …), tests.
+  Positional port and action arguments are named through the host
+  profile's param order. CEL is copied verbatim. Screen statements compile
+  through a `Compiler` into `templates` + `screens`.
+- Refusals are `AppError {code, message, line, column}` (1-based):
+  `syntax`, `typeSyntax`, `transitionField`, `duplicate`, `portArgs`,
+  `unresolvedApp`, `literal`, `screens`.
+- `app::decompile_app(ir, &AppOptions)`: the inverse; its output re-lowers
+  to the same IR (hoisted temporaries are written back inline).
+- `app::grammar::{GrammarContext, lark}`: a Lark grammar for llguidance
+  constrained generation of code over a package, with record kinds, each
+  kind's fields, ports, their ops and the ops' params as closed sets
+  (`scripts/check-app-grammar.py` checks it with llguidance).
+- The spec's cases are vendored under `vendor/exponential/` and replayed
+  by `tests/app.rs`.
 
 ### Added: the `at_exponential_express` extension (genUI round 4)
 
