@@ -1542,7 +1542,8 @@ impl<'s> Parser<'s> {
         let mut run: Option<Obj> = None;
         let mut inputs = Vec::new();
         let mut checks = Vec::new();
-        let mut rollback = None;
+        let mut effects = Vec::new();
+        let mut rollback: Option<(&str, String)> = None;
         while !self.at_punct("}") {
             let it = self.tok().clone();
             if self.eat_word("given") {
@@ -1598,6 +1599,25 @@ impl<'s> Parser<'s> {
                 let mut r = Obj::new();
                 r.insert("action".into(), json!(action));
                 r.insert("args".into(), args);
+                // `at "<DateTime>"`, `as gesture|trigger|agent`, `rand "<64 hex>"`
+                if self.eat_word("at") {
+                    r.insert("now".into(), json!(self.string()?));
+                }
+                if self.eat_word("as") {
+                    let o = self.tok().clone();
+                    let origin = self.ident()?;
+                    if !["gesture", "trigger", "agent"].contains(&origin.as_str()) {
+                        return Err(self.err_at(
+                            &o,
+                            "syntax",
+                            "a run is `as gesture`, `as trigger` or `as agent`",
+                        ));
+                    }
+                    r.insert("origin".into(), json!(origin));
+                }
+                if self.eat_word("rand") {
+                    r.insert("rand".into(), json!(self.string()?));
+                }
                 run = Some(r);
             } else if self.eat_word("port") {
                 let port = self.ident()?;
@@ -1609,7 +1629,20 @@ impl<'s> Parser<'s> {
             } else if self.eat_word("expect") {
                 if self.at_word("rollback") && matches!(self.peek(1).tok, Tok::Str(_)) {
                     self.bump();
-                    rollback = Some(self.string()?);
+                    rollback = Some(("rolledBack", self.string()?));
+                } else if self.at_word("refused") && matches!(self.peek(1).tok, Tok::Str(_)) {
+                    self.bump();
+                    rollback = Some(("refused", self.string()?));
+                } else if self.at_word("effect")
+                    && matches!(self.peek(1).tok, Tok::Ident(_))
+                    && self.peek(2).is_punct(".")
+                {
+                    self.bump();
+                    let port = self.ident()?;
+                    self.expect_punct(".")?;
+                    let op = self.dotted()?;
+                    let args = self.json_literal()?;
+                    effects.push(json!({"port": port, "op": op, "args": args}));
                 } else {
                     checks.push(json!(self.cel(&[])?));
                 }
@@ -1657,8 +1690,8 @@ impl<'s> Parser<'s> {
         test.insert("run".into(), Value::Object(run));
         let mut expect = Obj::new();
         match rollback {
-            Some(code) => {
-                expect.insert("outcome".into(), json!("rolledBack"));
+            Some((outcome, code)) => {
+                expect.insert("outcome".into(), json!(outcome));
                 expect.insert("code".into(), json!(code));
             }
             None => {
@@ -1667,6 +1700,9 @@ impl<'s> Parser<'s> {
         }
         if !checks.is_empty() {
             expect.insert("checks".into(), Value::Array(checks));
+        }
+        if !effects.is_empty() {
+            expect.insert("effects".into(), Value::Array(effects));
         }
         test.insert("expect".into(), Value::Object(expect));
         self.tests.push(Value::Object(test));

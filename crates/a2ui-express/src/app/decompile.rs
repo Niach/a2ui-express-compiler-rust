@@ -598,7 +598,21 @@ fn test(t: &Value) -> Result<String, AppError> {
         .flatten()
         .map(|(k, v)| format!("{k}: {}", literal(v, false)))
         .collect();
-    out.push_str(&format!("  run {}({})\n", s(&run["action"])?, a.join(", ")));
+    let mut mods = String::new();
+    if let Some(now) = run.get("now").and_then(Value::as_str) {
+        mods.push_str(&format!(" at {}", quote(now)));
+    }
+    if let Some(o) = run.get("origin").and_then(Value::as_str) {
+        mods.push_str(&format!(" as {o}"));
+    }
+    if let Some(r) = run.get("rand").and_then(Value::as_str) {
+        mods.push_str(&format!(" rand {}", quote(r)));
+    }
+    out.push_str(&format!(
+        "  run {}({}){mods}\n",
+        s(&run["action"])?,
+        a.join(", ")
+    ));
     for i in run
         .get("inputs")
         .and_then(Value::as_array)
@@ -615,6 +629,22 @@ fn test(t: &Value) -> Result<String, AppError> {
     let e = &t["expect"];
     if e["outcome"] == "rolledBack" {
         out.push_str(&format!("  expect rollback {}\n", quote(s(&e["code"])?)));
+    }
+    if e["outcome"] == "refused" {
+        out.push_str(&format!("  expect refused {}\n", quote(s(&e["code"])?)));
+    }
+    for f in e
+        .get("effects")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        out.push_str(&format!(
+            "  expect effect {}.{} {}\n",
+            s(&f["port"])?,
+            s(&f["op"])?,
+            literal(&f["args"], false)
+        ));
     }
     for c in e
         .get("checks")

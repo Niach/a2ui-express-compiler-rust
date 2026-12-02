@@ -89,6 +89,18 @@ test "sends" {
   port outbox.fetch -> [{"id": "m1", "unseen": true}]
   expect rollback "require"
 }
+
+test "runs as a trigger at a time" {
+  given Invoice { id: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", status: sent, lines: [] }
+  run send("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", to: "Ada") at "2026-12-02T10:00:00.000Z" as trigger rand "0101010101010101010101010101010101010101010101010101010101010101"
+  expect refused "origin"
+}
+
+test "sends a mail" {
+  run send("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", to: "Ada")
+  expect effect outbox.send {to: "Ada"}
+  expect inv.status == sent
+}
 "#;
 
 #[test]
@@ -171,6 +183,22 @@ fn every_form_round_trips() {
     );
     assert_eq!(send["ensures"], "inv.status == sent");
     assert_eq!(body["actions"]["archive"]["expose"], json!({}));
+    let t1 = &body["tests"][1];
+    assert_eq!(t1["run"]["now"], "2026-12-02T10:00:00.000Z");
+    assert_eq!(t1["run"]["origin"], "trigger");
+    assert_eq!(
+        t1["run"]["rand"],
+        "0101010101010101010101010101010101010101010101010101010101010101"
+    );
+    assert_eq!(
+        t1["expect"],
+        json!({"outcome": "refused", "code": "origin"})
+    );
+    let t2 = &body["tests"][2];
+    assert_eq!(
+        t2["expect"],
+        json!({"outcome": "committed", "checks": ["inv.status == sent"], "effects": [{"port": "outbox", "op": "send", "args": {"to": "Ada"}}]})
+    );
     let t = &body["tests"][0];
     assert_eq!(
         t["given"]["state"]["Invoice"],

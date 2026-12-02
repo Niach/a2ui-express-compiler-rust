@@ -346,8 +346,9 @@ pub fn lark(ctx: &GrammarContext) -> String {
         "\"test\" STRING \"{\" NL (test_item NL)* \"}\"".into(),
     );
     let mut items = vec![
-        "\"run\" IDENT \"(\" (targ (\",\" targ)*)? \")\"".to_string(),
+        "\"run\" IDENT \"(\" (targ (\",\" targ)*)? \")\" (\"at\" STRING)? (\"as\" (\"gesture\" | \"trigger\" | \"agent\"))? (\"rand\" STRING)?".to_string(),
         "\"expect\" \"rollback\" STRING".into(),
+        "\"expect\" \"refused\" STRING".into(),
         "\"expect\" cel".into(),
     ];
     if have_kinds {
@@ -355,6 +356,7 @@ pub fn lark(ctx: &GrammarContext) -> String {
     }
     if have_ports {
         items.push("\"port\" port_ref \"->\" json".into());
+        items.push("\"expect\" \"effect\" port_ref json".into());
     }
     rule("test_item", items.join(" | "));
     rule("targ", "json | IDENT \":\" json".into());
