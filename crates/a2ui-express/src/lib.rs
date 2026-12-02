@@ -12,10 +12,13 @@
 //!   and parsed messages are checked against.
 //! - [`decompile`]: messages back to Express.
 //! - [`prompt`]: the system-prompt section that teaches a model Express.
+//! - [`app`]: App Express, `.express` app files to the Exponential format 7
+//!   IR and back, and their llguidance grammar.
 //!
 //! The behaviour is pinned by the upstream language-neutral conformance suite
 //! vendored under `vendor/a2ui/conformance/agent/express/`.
 
+pub mod app;
 pub mod compile;
 pub mod decompile;
 pub mod ext;
