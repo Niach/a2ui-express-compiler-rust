@@ -1607,7 +1607,11 @@ impl<'s> Parser<'s> {
                     let o = self.tok().clone();
                     let origin = self.ident()?;
                     if !["gesture", "trigger", "agent"].contains(&origin.as_str()) {
-                        return Err(self.err_at(&o, "syntax", "a run is `as gesture`, `as trigger` or `as agent`"));
+                        return Err(self.err_at(
+                            &o,
+                            "syntax",
+                            "a run is `as gesture`, `as trigger` or `as agent`",
+                        ));
                     }
                     r.insert("origin".into(), json!(origin));
                 }
@@ -1629,7 +1633,10 @@ impl<'s> Parser<'s> {
                 } else if self.at_word("refused") && matches!(self.peek(1).tok, Tok::Str(_)) {
                     self.bump();
                     rollback = Some(("refused", self.string()?));
-                } else if self.at_word("effect") && matches!(self.peek(1).tok, Tok::Ident(_)) && self.peek(2).is_punct(".") {
+                } else if self.at_word("effect")
+                    && matches!(self.peek(1).tok, Tok::Ident(_))
+                    && self.peek(2).is_punct(".")
+                {
                     self.bump();
                     let port = self.ident()?;
                     self.expect_punct(".")?;

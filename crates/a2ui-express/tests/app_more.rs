@@ -186,10 +186,19 @@ fn every_form_round_trips() {
     let t1 = &body["tests"][1];
     assert_eq!(t1["run"]["now"], "2026-12-02T10:00:00.000Z");
     assert_eq!(t1["run"]["origin"], "trigger");
-    assert_eq!(t1["run"]["rand"], "0101010101010101010101010101010101010101010101010101010101010101");
-    assert_eq!(t1["expect"], json!({"outcome": "refused", "code": "origin"}));
+    assert_eq!(
+        t1["run"]["rand"],
+        "0101010101010101010101010101010101010101010101010101010101010101"
+    );
+    assert_eq!(
+        t1["expect"],
+        json!({"outcome": "refused", "code": "origin"})
+    );
     let t2 = &body["tests"][2];
-    assert_eq!(t2["expect"], json!({"outcome": "committed", "checks": ["inv.status == sent"], "effects": [{"port": "outbox", "op": "send", "args": {"to": "Ada"}}]}));
+    assert_eq!(
+        t2["expect"],
+        json!({"outcome": "committed", "checks": ["inv.status == sent"], "effects": [{"port": "outbox", "op": "send", "args": {"to": "Ada"}}]})
+    );
     let t = &body["tests"][0];
     assert_eq!(
         t["given"]["state"]["Invoice"],

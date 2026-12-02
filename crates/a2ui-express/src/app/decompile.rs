@@ -608,7 +608,11 @@ fn test(t: &Value) -> Result<String, AppError> {
     if let Some(r) = run.get("rand").and_then(Value::as_str) {
         mods.push_str(&format!(" rand {}", quote(r)));
     }
-    out.push_str(&format!("  run {}({}){mods}\n", s(&run["action"])?, a.join(", ")));
+    out.push_str(&format!(
+        "  run {}({}){mods}\n",
+        s(&run["action"])?,
+        a.join(", ")
+    ));
     for i in run
         .get("inputs")
         .and_then(Value::as_array)
@@ -629,8 +633,18 @@ fn test(t: &Value) -> Result<String, AppError> {
     if e["outcome"] == "refused" {
         out.push_str(&format!("  expect refused {}\n", quote(s(&e["code"])?)));
     }
-    for f in e.get("effects").and_then(Value::as_array).into_iter().flatten() {
-        out.push_str(&format!("  expect effect {}.{} {}\n", s(&f["port"])?, s(&f["op"])?, literal(&f["args"], false)));
+    for f in e
+        .get("effects")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        out.push_str(&format!(
+            "  expect effect {}.{} {}\n",
+            s(&f["port"])?,
+            s(&f["op"])?,
+            literal(&f["args"], false)
+        ));
     }
     for c in e
         .get("checks")
