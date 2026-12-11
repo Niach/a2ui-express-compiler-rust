@@ -293,3 +293,53 @@ fn a_binding_check_condition_round_trips_in_the_long_form() {
         }
     }
 }
+
+/// `accessibility=` is the `@accessibility` envelope key, and a
+/// component's own `@catalogId` is written as `catalogId=` even where the
+/// surface's catalog implies it: the decompiler drops neither (#VAPP-345).
+#[test]
+fn accessibility_and_an_own_catalog_id_round_trip() {
+    let compiler = compiler();
+    let core = compiler.catalogs().catalogs()[0].id().to_owned();
+    let source = format!(
+        r#"root = Input(label="L", name="n", value=$/v, accessibility={{label: $/l, live: "polite"}}, catalogId="{core}")"#
+    );
+    let first = compiler
+        .compile(&source, "main")
+        .unwrap_or_else(|e| panic!("{} ({:?})", e.message, e.kind));
+    let root = &first[0]["createSurface"]["components"][0];
+    assert_eq!(
+        root["@accessibility"],
+        serde_json::json!({"label": {"@path": "/l"}, "live": "polite"}),
+        "{root}"
+    );
+    assert!(root.get("accessibility").is_none(), "{root}");
+    assert_eq!(root["@catalogId"], core.as_str(), "{root}");
+
+    for keyword_args in [false, true] {
+        for order in [Order::Upstream, Order::TopDown] {
+            let options = DecompileOptions {
+                keyword_args,
+                order,
+            };
+            let express = decompile(compiler.catalogs(), &first, &options).unwrap();
+            assert!(express.contains("accessibility={"), "{express}");
+            let second = compiler
+                .compile(&express, "main")
+                .unwrap_or_else(|e| panic!("{} ({:?})\n{express}", e.message, e.kind));
+            assert!(
+                json_eq(&Value::Array(second.clone()), &Value::Array(first.clone())),
+                "{order:?}:\n{express}\n{second:#?}"
+            );
+        }
+    }
+
+    let refused = compiler
+        .compile(r#"root = Text("t", accessibility="x")"#, "main")
+        .unwrap_err();
+    assert!(
+        refused.message.contains("must be a map"),
+        "{}",
+        refused.message
+    );
+}

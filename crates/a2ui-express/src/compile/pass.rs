@@ -240,6 +240,13 @@ impl<'c, 's, 'a> Pass<'c, 's, 'a> {
         } else {
             args.remove("extensions")
         };
+        // `accessibility=` is the `@accessibility` envelope key, unless the
+        // component declares a prop of that name itself.
+        let raw_accessibility = if properties.iter().any(|p| p == "accessibility") {
+            None
+        } else {
+            args.remove("accessibility")
+        };
 
         let mut dict = Map::new();
         dict.insert("id".into(), comp_id.clone().into());
@@ -250,6 +257,15 @@ impl<'c, 's, 'a> Pass<'c, 's, 'a> {
         if let Some(raw) = raw_extensions {
             let ext = self.extensions_map(raw, &format!("component '{name}'"))?;
             dict.insert(envelope_key("metadata"), json!({"extensions": ext}));
+        }
+        if let Some(raw) = raw_accessibility {
+            let value = self.value(raw, At::default())?;
+            if !value.is_object() {
+                return Err(CompileError::validation(format!(
+                    "accessibility on component '{comp_id}' must be a map."
+                )));
+            }
+            dict.insert(envelope_key("accessibility"), value);
         }
 
         let check_prop = cat.check_rule_property(name);

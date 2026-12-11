@@ -1032,7 +1032,15 @@ impl<'c> Decompiler<'c> {
         }
         args.extend(long_form_checks);
         args.extend(sugar.into_iter().map(|(k, v)| format!("{k}={v}")));
-        if let Some(cid) = emit_catalog_id {
+        // With one catalog the compiler writes `@catalogId` only for an
+        // explicit `catalogId=`, so a component's own one is written even
+        // though the surface's catalog implies it. (With several, every
+        // component gets one anyway.)
+        let own_catalog_id = comp
+            .get("@catalogId")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty() && self.sole_catalog_id.is_some());
+        if let Some(cid) = emit_catalog_id.or(own_catalog_id) {
             args.push(format!("catalogId={}", literal::string(cid)));
         }
         if var_name != comp_id {
@@ -1043,6 +1051,20 @@ impl<'c> Decompiler<'c> {
                 "extensions={}",
                 self.value(ext, var_names, false, catalog, surface_catalog_id)?
             ));
+        }
+        if !properties.iter().any(|p| p == "accessibility") {
+            match envelope_value(comp, "accessibility") {
+                Some(a @ Value::Object(_)) => args.push(format!(
+                    "accessibility={}",
+                    self.value(a, var_names, false, catalog, surface_catalog_id)?
+                )),
+                Some(_) => {
+                    return Err(validation(format!(
+                        "Component '{comp_id}' has an @accessibility that is not an object."
+                    )));
+                }
+                None => {}
+            }
         }
         Ok(format!("{comp_name}({})", args.join(", ")))
     }

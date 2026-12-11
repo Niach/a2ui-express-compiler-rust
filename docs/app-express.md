@@ -49,7 +49,8 @@ test "issues" {
 | `app::grammar::GrammarContext::from_ir(ir, port_kinds)` + `app::grammar::lark(&ctx)` | a Lark grammar (llguidance) of `fn`/`invariant`/`action`/`test` code over the package |
 
 `AppOptions`: `port_kinds` (the host profile: op param orders name
-positional arguments; `seq` is built in), `resolved` (`uses-app`
+positional arguments; `seq` and `ui` (`toast`, `navigate`,
+`setSurface`) are built in), `resolved` (`uses-app`
 dependencies: `{id: {major, hash, actionParams}}`), `screens` (a
 `Compiler` for the screen statements; without it they are refused).
 

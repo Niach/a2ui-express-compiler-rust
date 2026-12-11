@@ -444,3 +444,64 @@ fn the_docs_example_compiles_and_round_trips() {
     let ir = round_trip(source);
     assert_eq!(ir["body"]["invariants"][0]["transition"]["field"], "status");
 }
+
+/// The builtin `ui` port's ops take positional arguments without a host
+/// profile, named in the order Exponential's `express-check.json` gives
+/// (#VAPP-326).
+#[test]
+fn builtin_ui_ops_take_positional_args() {
+    let source = r#"port ui: ui(toast, navigate, setSurface)
+action a() uses [ui] {
+  ui.toast("Saved", "success")
+  ui.navigate("detail", {id: "x"})
+  ui.setSurface("/busy", false)
+}"#;
+    let bare = AppOptions::default();
+    let ir = compile_app(source, &bare).unwrap_or_else(|e| panic!("{e}"));
+    let steps = ir["body"]["actions"]["a"]["steps"].as_array().unwrap();
+    let args: Vec<&Value> = steps.iter().map(|s| &s["args"]).collect();
+    assert_eq!(
+        args,
+        [
+            &json!({"message": "\"Saved\"", "tone": "\"success\""}),
+            &json!({"screen": "\"detail\"", "params": "{id: \"x\"}"}),
+            &json!({"path": "\"/busy\"", "value": "false"}),
+        ]
+    );
+    let back = decompile_app(&ir, &bare).unwrap();
+    assert_eq!(
+        compile_app(&back, &bare).unwrap(),
+        ir,
+        "round trip:\n{back}"
+    );
+
+    // The same names as with the vendored host profile, op by op.
+    let k = kinds();
+    let profiled = AppOptions {
+        port_kinds: Some(&k),
+        ..Default::default()
+    };
+    assert_eq!(compile_app(source, &profiled).unwrap(), ir);
+    let ops = k["ui"]["ops"].as_object().unwrap();
+    assert_eq!(ops.len(), 3);
+    for (op, sig) in ops {
+        let params = sig["params"].as_array().unwrap();
+        let call: Vec<String> = (0..params.len()).map(|i| i.to_string()).collect();
+        let src = format!(
+            "port ui: ui({op})\naction a() uses [ui] {{\n  ui.{op}({})\n}}",
+            call.join(", ")
+        );
+        let ir = compile_app(&src, &bare).unwrap_or_else(|e| panic!("{op}: {e}"));
+        let named: Vec<&str> = ir["body"]["actions"]["a"]["steps"][0]["args"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        let mut want: Vec<&str> = params.iter().map(|p| p["name"].as_str().unwrap()).collect();
+        want.sort();
+        let mut named = named;
+        named.sort();
+        assert_eq!(named, want, "ui.{op}");
+    }
+}
