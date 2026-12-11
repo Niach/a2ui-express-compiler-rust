@@ -32,6 +32,57 @@
    "ops": {},
    "scope": {}
   },
+  "ui": {
+   "builtin": true,
+   "$comment": "VAPP-315: the surface of the screen that ran the action (format 6 `set` steps and toasts in actions). Every op is an `effect`: it lands in the outbox and the host applies it after the commit; a host without a surface (origin trigger or agent) drops it. `Any` is a port-param-only type: any value, carried in its JSON form, typed per call.",
+   "ops": {
+    "toast": {
+     "class": "effect",
+     "params": [
+      {
+       "name": "message",
+       "type": "Text"
+      },
+      {
+       "name": "tone",
+       "type": "Text",
+       "default": "info"
+      }
+     ],
+     "result": null
+    },
+    "navigate": {
+     "class": "effect",
+     "params": [
+      {
+       "name": "screen",
+       "type": "Text"
+      },
+      {
+       "name": "params",
+       "type": "Any",
+       "default": {}
+      }
+     ],
+     "result": null
+    },
+    "setSurface": {
+     "class": "effect",
+     "params": [
+      {
+       "name": "path",
+       "type": "Text"
+      },
+      {
+       "name": "value",
+       "type": "Any"
+      }
+     ],
+     "result": null
+    }
+   },
+   "scope": {}
+  },
   "test.mail": {
    "ops": {
     "fetch": {
@@ -193,6 +244,15 @@
     }
    },
    "scope": {}
+  },
+  "test.hook": {
+   "ops": {},
+   "scope": {
+    "path": {
+     "type": "Text",
+     "required": true
+    }
+   }
   }
  }
 }

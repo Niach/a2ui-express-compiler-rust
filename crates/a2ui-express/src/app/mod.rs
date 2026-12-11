@@ -46,8 +46,8 @@ pub const ENGINE: u64 = 1;
 pub struct AppOptions<'a> {
     /// The host profile's port kinds (`{kind: {ops: {op: {params: [{name}]}}}}`,
     /// the shape the host port SDK registers): positional port-call
-    /// arguments are named by these param orders. The built-in `seq` is
-    /// always known.
+    /// arguments are named by these param orders. The built-in `seq` and
+    /// `ui` are always known.
     pub port_kinds: Option<&'a Value>,
     /// The resolved `uses-app` dependencies by id:
     /// `{id: {major, hash, actionParams: {action: [param, …]}}}`.
@@ -114,6 +114,11 @@ pub(crate) fn builtin_port_kinds() -> Value {
         "seq": {"ops": {"next": {"params": [
             {"name": "name"}, {"name": "prefix"}, {"name": "width"}
         ]}}},
-        "app": {"ops": {}}
+        "app": {"ops": {}},
+        "ui": {"ops": {
+            "toast": {"params": [{"name": "message"}, {"name": "tone"}]},
+            "navigate": {"params": [{"name": "screen"}, {"name": "params"}]},
+            "setSurface": {"params": [{"name": "path"}, {"name": "value"}]}
+        }}
     })
 }

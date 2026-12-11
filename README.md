@@ -196,6 +196,9 @@ The compiler reads and writes A2UI 1.0 only. A catalog must declare
 anything else is refused, and so is a component's bare pre-1.0 `catalogId`,
 `metadata`, `accessibility` or `checks` (now `@catalogId`, …) unless its schema
 declares a property of that name. `version` options accept only `"1.0"`.
+A component call's `catalogId=`, `extensions=` and `accessibility=` arguments
+write the envelope keys `@catalogId`, `@metadata.extensions` and
+`@accessibility`.
 [`conformance/out_of_scope.txt`](conformance/out_of_scope.txt) lists the
 upstream cases this leaves out.
 

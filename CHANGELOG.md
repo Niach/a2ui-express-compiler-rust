@@ -2,6 +2,25 @@
 
 All crates and bindings of this workspace share one version.
 
+## 0.4.3
+
+### Fixed: the builtin `ui` port takes positional arguments (#VAPP-326)
+
+- The compiler knows the builtin `ui` port kind's ops and their param
+  orders (`toast(message, tone)`, `navigate(screen, params)`,
+  `setSurface(path, value)`, as in Exponential's `express-check.json`
+  `portKinds`), so `ui.toast("Saved")` compiles without a host profile.
+  `vendor/exponential/port-kinds.json` is refreshed from upstream.
+
+### Fixed: a component's `@accessibility` and own `@catalogId` (#VAPP-345)
+
+- `accessibility={label: $/l, live: "polite"}` compiles to the envelope
+  key `@accessibility` (a component that declares an `accessibility` prop
+  keeps it as a prop). The decompiler writes it instead of dropping it.
+- The decompiler writes a component's own `@catalogId` as `catalogId=`
+  even where the surface's catalog implies it, so it is no longer lost.
+- eui's "§5.1 the envelope keys" step 1 now round-trips.
+
 ## 0.4.2
 
 ### Added: App Express test runs and expectations (#VAPP-318 findings)
